@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Offline · MindVault{% endblock %}
+{% block content %}
+<div class="empty">
+  <h1>📡 Can't reach MindVault</h1>
+  <p>The app server isn't running or you're offline.<br>Start it with <code>python app.py</code> (or open the desktop app) and try again.</p>
+  <button class="btn" onclick="location.href='/'">Try again</button>
+</div>
+{% endblock %}

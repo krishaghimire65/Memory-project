@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="sub">{{ total }} memor{{ 'y' if total == 1 else 'ies' }} saved</p>
+<form class="bar" method="get">
+  <input name="q" placeholder="Search memories…" value="{{ search }}">
+  <select name="category" onchange="this.form.submit()">
+    <option value="">All categories</option>
+    {% for c in categories %}
+      <option value="{{ c }}" {{ 'selected' if c == selected_category }}>{{ c }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn ghost" type="submit">Search</button>
+</form>
+{% for m in memories %}
+  <a class="card" href="{{ url_for('view_memory', memory_id=m.id) }}">
+    <h3>{{ m.title }}</h3>
+    <p>{{ m.content }}</p>
+    <div class="meta">
+      <span class="tag">{{ m.category }}</span>
+      {% if m.attach_count %}<span>📎 {{ m.attach_count }}</span>{% endif %}
+      <span>{{ m.updated_at.replace('T', ' ') }}</span>
+    </div>
+  </a>
+{% else %}
+  <div class="empty">No memories found.</div>
+{% endfor %}
+{% endblock %}

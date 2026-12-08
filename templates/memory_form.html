@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if memory else 'New' }} memory · MindVault{% endblock %}
+{% block content %}
+<h1>{{ 'Edit memory' if memory else 'New memory' }}</h1>
+<form method="post" enctype="multipart/form-data" id="memform">
+  <label for="title">Title</label>
+  <input id="title" name="title" value="{{ request.form.get('title', memory.title if memory else '') }}" required>
+
+  <label for="category">Category</label>
+  <input id="category" name="category" list="cats"
+         value="{{ request.form.get('category', memory.category if memory else 'Personal') }}">
+  <datalist id="cats">
+    {% for c in ['Personal','Professional','Family','Ideas','Travel'] %}<option value="{{ c }}">{% endfor %}
+  </datalist>
+
+  <label for="content">Memory details</label>
+  <textarea id="content" name="content" required>{{ request.form.get('content', memory.content if memory else '') }}</textarea>
+
+  <label>Attachments <span class="sub">(images, PDFs, audio)</span></label>
+  <div class="attach-box">
+    <input type="file" id="files" name="files" multiple
+           accept="image/*,application/pdf,audio/*,.pdf,.heic,.m4a,.opus">
+    <div class="rec">
+      <button type="button" class="btn ghost" id="recBtn">🎙️ Record voice note</button>
+      <span id="recStatus" class="sub"></span>
+    </div>
+    <audio id="recPreview" controls hidden></audio>
+    <div id="fileList" class="sub"></div>
+  </div>
+
+  {% if attachments %}
+    <p class="sub">Already attached: {{ attachments|length }} file(s). Manage them on the memory page.</p>
+  {% endif %}
+
+  <div class="row">
+    <button class="btn" type="submit">Save</button>
+    <a class="btn ghost" href="{{ url_for('view_memory', memory_id=memory.id) if memory else url_for('index') }}">Cancel</a>
+  </div>
+</form>
+<script src="{{ url_for('static', filename='recorder.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ memory.title }} · MindVault{% endblock %}
+{% block content %}
+<a class="sub" href="{{ url_for('index') }}">← All memories</a>
+<h1>{{ memory.title }}</h1>
+<div class="meta">
+  <span class="tag">{{ memory.category }}</span>
+  <span>Created {{ memory.created_at.replace('T', ' ') }}</span>
+  <span>· Updated {{ memory.updated_at.replace('T', ' ') }}</span>
+</div>
+<div class="full">{{ memory.content }}</div>
+
+<h2>Attachments</h2>
+{% for a in attachments %}
+  <div class="att">
+    <div class="att-head">
+      <span>{{ {'image':'🖼️','pdf':'📄','audio':'🎙️'}[a.kind] }} {{ a.original_name }}</span>
+      <span class="att-actions">
+        <a class="btn ghost sm" href="{{ url_for('uploaded_file', stored_name=a.stored_name) }}" download="{{ a.original_name }}">Download</a>
+        <form method="post" action="{{ url_for('delete_attachment', attachment_id=a.id) }}"
+              onsubmit="return confirm('Remove this attachment?');">
+          <button class="btn danger sm" type="submit">Remove</button>
+        </form>
+      </span>
+    </div>
+    {% if a.kind == 'image' %}
+      <a href="{{ url_for('uploaded_file', stored_name=a.stored_name) }}" target="_blank">
+        <img src="{{ url_for('uploaded_file', stored_name=a.stored_name) }}" alt="{{ a.original_name }}">
+      </a>
+    {% elif a.kind == 'audio' %}
+      <audio controls preload="none" src="{{ url_for('uploaded_file', stored_name=a.stored_name) }}"></audio>
+    {% else %}
+      <embed class="pdf" type="application/pdf" src="{{ url_for('uploaded_file', stored_name=a.stored_name) }}">
+      <a class="sub" target="_blank" href="{{ url_for('uploaded_file', stored_name=a.stored_name) }}">Open PDF in new tab</a>
+    {% endif %}
+  </div>
+{% else %}
+  <p class="sub">Nothing attached yet.</p>
+{% endfor %}
+
+<form method="post" enctype="multipart/form-data" action="{{ url_for('attach_to_memory', memory_id=memory.id) }}" class="attach-box" id="memform">
+  <strong>Add more</strong>
+  <input type="file" id="files" name="files" multiple accept="image/*,application/pdf,audio/*,.pdf,.heic,.m4a,.opus">
+  <div class="rec">
+    <button type="button" class="btn ghost" id="recBtn">🎙️ Record voice note</button>
+    <span id="recStatus" class="sub"></span>
+  </div>
+  <audio id="recPreview" controls hidden></audio>
+  <div id="fileList" class="sub"></div>
+  <button class="btn" type="submit">Upload</button>
+</form>
+
+<div class="row">
+  <a class="btn" href="{{ url_for('edit_memory', memory_id=memory.id) }}">Edit</a>
+  <form method="post" action="{{ url_for('delete_memory', memory_id=memory.id) }}"
+        onsubmit="return confirm('Delete this memory and its attachments?');">
+    <button class="btn danger" type="submit">Delete</button>
+  </form>
+</div>
+<script src="{{ url_for('static', filename='recorder.js') }}"></script>
+{% endblock %}
